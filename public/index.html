@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quản lý văn bản</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f2f5; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        button { background: #1a73e8; color: white; padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .delete-btn { background: #dc3545; }
+        .file-item { padding: 10px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; }
+        input { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Quản lý văn bản - Google Drive</h1>
+        <button id="loginBtn" onclick="login()">🔑 Đăng nhập Google</button>
+        <div id="app" style="display:none">
+            <input type="file" id="fileInput">
+            <button onclick="uploadFile()">📤 Tải lên</button>
+            <h3>Danh sách file:</h3>
+            <div id="fileList"></div>
+        </div>
+    </div>
+    <script>
+        function login() { location.href = '/auth/google'; }
+        async function loadFiles() {
+            const res = await fetch('/api/files');
+            if (res.status === 401) return;
+            const files = await res.json();
+            const div = document.getElementById('fileList');
+            div.innerHTML = '';
+            files.forEach(f => {
+                div.innerHTML += `<div class="file-item">📄 ${f.name} <button class="delete-btn" onclick="deleteFile('${f.id}')">Xóa</button></div>`;
+            });
+        }
+        async function uploadFile() {
+            const input = document.getElementById('fileInput');
+            if (!input.files[0]) return alert('Chọn file');
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+            await fetch('/api/upload', { method: 'POST', body: formData });
+            alert('Upload thành công!');
+            loadFiles();
+        }
+        async function deleteFile(id) {
+            if (confirm('Xóa file này?')) {
+                await fetch(`/api/files/${id}`, { method: 'DELETE' });
+                loadFiles();
+            }
+        }
+        fetch('/api/files').then(res => {
+            if (res.status !== 401) {
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                loadFiles();
+            }
+        });
+    </script>
+</body>
+</html>
