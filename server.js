@@ -69,5 +69,7 @@ app.delete('/api/files/:id', async (req, res) => {
     res.json({ success: true });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server chay tai http://localhost:${PORT}`));
+// Quan trọng: Render cần binding đúng PORT
+app.listen(process.env.PORT || 10000, '0.0.0.0', () => {
+    console.log(`Server chay tai port ${process.env.PORT || 10000}`);
+});
